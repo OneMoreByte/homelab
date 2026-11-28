@@ -7,7 +7,7 @@ ARG TALOS_VERSION
 # > zfs requirements
 RUN apk add \
     rsync neovim curl wget git shadow uv fish kubectl talosctl mise jq locales ca-certificates \
-    bash crane cosign libuuid libblkid losetup libudev-zero-dev \
+    bash crane cosign libuuid libblkid losetup libudev-zero-dev
 
 # Give the system users a real username to see when checking out filesystems
 RUN useradd -u 1000 -g 1000 default-user && \
