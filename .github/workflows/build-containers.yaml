@@ -46,7 +46,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        container: ["arr-pg-configure", "backup-target", "coder-env-shell", "coder-env-desktop", "talos-shell", "zfs_exporter_talos"]
+        container: ["arr-pg-configure", "coder-env-shell", "coder-env-desktop", "talos-shell", "zfs_exporter_talos"]
     steps:
       - uses: actions/checkout@v7
       - name: Get container version and current talos version

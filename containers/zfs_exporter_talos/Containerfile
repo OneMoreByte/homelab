@@ -4,7 +4,7 @@ ARG VERSION
 FROM ghcr.io/onemorebyte/base-image:${TALOS_VERSION}
 
 # Install go
-RUN apk go
+RUN apk add go
 
 # Get ZFS exporter
 RUN GOBIN=/usr/local/bin go install github.com/pdf/zfs_exporter/v2@$VERSION
