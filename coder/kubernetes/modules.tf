@@ -15,7 +15,7 @@ module "jetbrains" {
 module "git-clone" {
   count             = data.coder_workspace.me.start_count
   source            = "registry.coder.com/coder/git-clone/coder"
-  version           = "2.0.1"
+  version           = "2.0.5"
   agent_id          = coder_agent.main.id
   base_dir          = ""
   branch_name       = ""
