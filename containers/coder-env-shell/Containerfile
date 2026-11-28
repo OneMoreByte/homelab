@@ -1,0 +1,6 @@
+ARG TALOS_VERSION
+
+FROM ghcr.io/onemorebyte/base-image:${TALOS_VERSION}
+
+USER coder
+

@@ -1,16 +1,10 @@
-FROM alpine:3.24.4
-
 ARG TALOS_VERSION
 ARG VERSION
 
-# Preinstall tools 
-RUN apk add neovim curl wget git shadow bash crane cosign libuuid libblkid go
+FROM ghcr.io/onemorebyte/base-image:${TALOS_VERSION}
 
-# Copy in zfs installer
-COPY install-zfs.sh /usr/local/bin/
-
-# Add ZFS extension into the image so we can run zfs commands
-RUN /usr/local/bin/install-zfs.sh
+# Install go
+RUN apk go
 
 # Get ZFS exporter
 RUN GOBIN=/usr/local/bin go install github.com/pdf/zfs_exporter/v2@$VERSION

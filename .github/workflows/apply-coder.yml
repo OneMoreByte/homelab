@@ -1,0 +1,17 @@
+name: Apply Coder Templates
+on:
+  push:
+    paths:
+      - "coder/**"
+  workflow_dispatch: {}
+jobs:
+  apply-coder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Coder
+        uses: coder/setup-action@v1
+        with:
+          access_url: 'https://coder.jackhil.de'
+          coder_session_token: ${{ secrets.CODER_SESSION_TOKEN }}
+      - name: Apply Templates
+        

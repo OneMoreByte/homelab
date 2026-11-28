@@ -8,20 +8,51 @@ on:
   workflow_dispatch: {}
 
 jobs:
+  build-base:
+    name: Build base
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get container version and current talos version
+        shell: bash
+        run: |
+          TALOS_VERSION=$(yq -r '.talosVersion' talos/wailord/topf.yaml)
+          printf "\nTALOS_VERSION=${TALOS_VERSION}" >> "$GITHUB_ENV" 
+
+      - name: build base image
+        id: build-container
+        uses: redhat-actions/buildah-build@v3
+        with:
+          image: "base-image"
+          tags: "latest ${{ env.TALOS_VERSION }}"
+          context: "containers/base-image"
+          containerfiles: "containers/base-image/Containerfile"
+          build-args: |
+            TALOS_VERSION=${{ env.TALOS_VERSION }}
+            VERSION=${{ env.VERSION }}
+      - name: push to image repo
+        uses: redhat-actions/push-to-registry@v3
+        with:
+          image:  "base-image"
+          tags: ${{ steps.build-container.outputs.tags }}
+          registry: ghcr.io/onemorebyte
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
   build-container:
     name: Build containers
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        container: ["arr-pg-configure", "backup-target", "talos-shell", "zfs_exporter_talos"]
+        container: ["arr-pg-configure", "backup-target", "coder-env-shell", "coder-env-desktop", "talos-shell", "zfs_exporter_talos"]
     steps:
       - uses: actions/checkout@v7
       - name: Get container version and current talos version
         shell: bash
         run: |
           cat containers/${{matrix.container}}/.version >> "$GITHUB_ENV"
-          TALOS_VERSION=$(yq -r '.talosVersion' talos/wailord/talconfig.yaml)
+          TALOS_VERSION=$(yq -r '.talosVersion' talos/wailord/topf.yaml)
           printf "\nTALOS_VERSION=${TALOS_VERSION}" >> "$GITHUB_ENV" 
 
       - name: build container ${{ matrix.container }}

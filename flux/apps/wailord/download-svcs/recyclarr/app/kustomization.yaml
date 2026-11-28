@@ -16,3 +16,4 @@ resources:
   - resources/oci-repo.yaml
   - resources/config-secret.yaml
   - resources/config-configmap.yaml
+  - resources/api-key.yaml

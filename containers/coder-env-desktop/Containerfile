@@ -1,0 +1,13 @@
+ARG TALOS_VERSION
+
+FROM ghcr.io/onemorebyte/base-image:${TALOS_VERSION}
+
+# Install GUI
+RUN apk add xfce4 xfce4-terminal xfce4-screensaver font-dejavu adwaita-xfce-icon-theme adw-gtk3 thunar dbus-x11 firefox
+
+ENV LANG=en_US.UTF-8
+ENV LANGUAGE=en_US.UTF-8
+ENV LC_ALL=en_US.UTF-8
+
+USER coder
+RUN /bin/sh -c echo 'LANG=en_US.UTF-8' >> /etc/default/locale; echo 'export XDG_CURRENT_DESKTOP=xfce' >> /home/$USER/.xsessionrc; echo 'export XDG_SESSION_TYPE=x11' >> /home/$USER/.xsessionrc;
