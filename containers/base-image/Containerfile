@@ -10,10 +10,10 @@ RUN apk add \
     bash crane cosign libuuid libblkid losetup libudev-zero-dev
 
 # Give the system users a real username to see when checking out filesystems
-RUN useradd -u 1000 -g 1000 default-user && \
-    useradd -u 11337 -g 11337 media-svcs && \
-    useradd -u 10774 -g 10774 s3-backup-user && \
-    useradd -u 20653 -g 20653 coder
+RUN useradd -u 1000 default-user && \
+    useradd -u 11337 -media-svcs && \
+    useradd -u 10774 s3-backup-user && \
+    useradd -u 20653 coder
 
 # Copy in some of our scripts
 COPY install-zfs.sh entrypoint.sh /usr/local/bin/
