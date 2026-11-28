@@ -6,7 +6,7 @@ ARG TALOS_VERSION
 # > shell env requirements
 # > zfs requirements
 RUN apk add \
-    rsync neovim curl wget git shadow uv fish kubectl talosctl mise jq locales ca-certificates \
+    rsync neovim curl wget git shadow uv fish mise jq musl-locales ca-certificates \
     bash crane cosign libuuid libblkid losetup libudev-zero-dev
 
 # Give the system users a real username to see when checking out filesystems
