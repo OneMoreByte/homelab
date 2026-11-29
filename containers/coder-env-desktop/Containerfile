@@ -2,8 +2,15 @@ ARG TALOS_VERSION
 
 FROM ghcr.io/onemorebyte/base-image:${TALOS_VERSION}
 
+ENV KASM_VERSION=1.5.2
+ENV ALPINE_VERSION=323
+
 # Install GUI
-RUN apk add vncserver xfce4 xfce4-terminal xfce4-screensaver font-dejavu adwaita-xfce-icon-theme adw-gtk3 thunar dbus-x11 firefox
+RUN apk add xfce4 xfce4-terminal xfce4-screensaver font-dejavu adwaita-xfce-icon-theme adw-gtk3 thunar dbus-x11 firefox
+
+RUN wget https://github.com/kasmtech/KasmVNC/releases/download/v${KASM_VERSION}/kasmvncserver_alpine_${ALPINE_VERSION}_${KASM_VERSION}_x86_64.apk -o /tmp/kasmvnc.apk \
+    apk add --allow-untrusted /tmp/kasmvnc.apk; \
+    rm -rf /tmp/kasmvnc.apk
 
 ENV LANG=en_US.UTF-8
 ENV LANGUAGE=en_US.UTF-8
