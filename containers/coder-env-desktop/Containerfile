@@ -8,7 +8,7 @@ ENV ALPINE_VERSION=323
 # Install GUI
 RUN apk add xfce4 xfce4-terminal xfce4-screensaver font-dejavu adwaita-xfce-icon-theme adw-gtk3 thunar dbus-x11 firefox
 
-RUN wget https://github.com/kasmtech/KasmVNC/releases/download/v${KASM_VERSION}/kasmvncserver_alpine_${ALPINE_VERSION}_${KASM_VERSION}_x86_64.apk -o /tmp/kasmvnc.apk \
+RUN wget https://github.com/kasmtech/KasmVNC/releases/download/v${KASM_VERSION}/kasmvncserver_alpine_${ALPINE_VERSION}_${KASM_VERSION}_x86_64.apk -O /tmp/kasmvnc.apk; \
     apk add --allow-untrusted /tmp/kasmvnc.apk; \
     rm -rf /tmp/kasmvnc.apk
 
@@ -19,6 +19,6 @@ ENV LC_ALL=en_US.UTF-8
 # The coder script to install kasmvnc expects VERSION_CODENAME but alpine doesn't have it.
 ENV VERSION_CODENAME=""
 
-RUN /bin/sh -c echo 'LANG=en_US.UTF-8' >> /etc/default/locale; echo 'export XDG_CURRENT_DESKTOP=xfce' >> /home/coder/.xsessionrc; echo 'export XDG_SESSION_TYPE=x11' >> /home/coder/.xsessionrc;
-
 USER coder
+RUN /bin/sh -c echo 'export XDG_CURRENT_DESKTOP=xfce' >> /home/coder/.xsessionrc; echo 'export XDG_SESSION_TYPE=x11' >> /home/coder/.xsessionrc;
+
