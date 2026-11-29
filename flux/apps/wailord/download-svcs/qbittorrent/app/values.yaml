@@ -61,6 +61,7 @@ controllers:
           - /bin/sh
           - -c
           - |
+            
             if [ ! -f /var/mnt/store/mount-state/.mounted ]; then
               echo "Waiting for ZFS mount..."
               sleep 30
@@ -126,16 +127,19 @@ route:
           - path:
               value: /
               type: PathPrefix
+
 persistence:
   config:
     enabled: true
     type: persistentVolumeClaim
     accessMode: ReadWriteOnce
     size: 8Gi
+
   mountstate:
     enabled: true
     type: hostPath
     hostPath: /var/mnt/store/mount-state
+
   downloads:
     enabled: true
     type: hostPath
