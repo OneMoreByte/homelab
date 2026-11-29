@@ -146,11 +146,3 @@ persistence:
         qbittorrent:
           - path: /var/mnt/store/torrent/
     hostPath: /var/mnt/store/torrent/
-  rtorrent-data:
-    type: persistentVolumeClaim
-    volumeName: pvc-7b75e602-83b6-4d34-86b5-f2a58be758fd
-    accessMode: ReadWriteOnce
-    size: 8Gi
-    storageClass: longhorn
-    globalMounts:
-      - path: /old-data
