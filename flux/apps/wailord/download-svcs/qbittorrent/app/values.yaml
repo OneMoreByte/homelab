@@ -36,6 +36,7 @@ controllers:
                 name: qui-oidc-secret
                 key: secret_id
           QUI__OIDC_REDIRECT_URL: "https://qui.jsck.network/api/auth/oidc/callback"
+          AH: "dang"
         probes:
           liveness:
             enabled: false
