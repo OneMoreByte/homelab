@@ -51,7 +51,7 @@ module "dotfiles" {
 module "vscode-web" {
   count                   = data.coder_workspace.me.start_count
   source                  = "registry.coder.com/coder/vscode-web/coder"
-  version                 = "1.5.0"
+  version                 = "1.6.2"
   agent_id                = coder_agent.main.id
   accept_license          = true
   auto_install_extensions = false
