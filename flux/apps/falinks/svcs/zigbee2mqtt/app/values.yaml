@@ -10,7 +10,7 @@ controllers:
           TZ: America/Chicago
         image:
           repository: ghcr.io/koenkk/zigbee2mqtt
-          tag: 2.14.3
+          tag: 2.14.4
           pullPolicy: IfNotPresent
         securityContext:
           privileged: true
