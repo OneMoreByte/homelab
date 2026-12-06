@@ -10,7 +10,7 @@ controllers:
           TZ: America/Chicago
         image:
           repository: ghcr.io/esphome/esphome
-          tag: 2026.11.1
+          tag: 2026.11.2
           pullPolicy: IfNotPresent
         securityContext:
           privileged: true
