@@ -28,7 +28,7 @@ module "git-clone" {
 module "mise_install" {
   count    = data.coder_workspace.me.start_count
   source   = "registry.coder.com/droopy4096/mise-install/coder"
-  version  = "1.0.0"
+  version  = "1.0.1"
   agent_id = coder_agent.main.id
   repo_dir = module.git_clone[count.index].repo_dir
 }
