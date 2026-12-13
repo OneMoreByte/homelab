@@ -1,2 +1,15 @@
+[tasks.apply-coder]
+description = "Push all coder templates in the coder directory"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+for dir in coder/*/; do
+  name=$(basename "$dir")
+  echo "==> Pushing template: $name"
+  coder templates push "$name" --directory "$dir" --yes
+done
+'''
 
-[tasks.talos-upgrade]
+[tools]
+coder = "latest"
+uv = "latest"

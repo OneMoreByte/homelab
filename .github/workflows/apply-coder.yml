@@ -8,33 +8,13 @@ jobs:
   apply-coder:
     runs-on: ubuntu-latest
     steps:
-      - name: Setup Coder
-        uses: coder/setup-action@v1
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - uses: coder/setup-action@v1
         with:
           access_url: 'https://coder.jackhil.de'
           coder_session_token: ${{ secrets.CODER_SESSION_TOKEN }}
-      - name: Apply Templatesa
-        env:
-
-        shell:|
-        # Install the Coder CLI
-        # curl -fsSL https://coder.com/install.sh | sh
-        # # curl -fsSL https://coder.com/install.sh | sh -s -- --version=0.x
-        #
-        # # To create API tokens, use `coder tokens create`.
-        # # Without `--lifetime`, the token gets the maximum token lifetime for your role.
-        # # By default, that is about 100 years for most users and 7 days for Owners.
-        # # Always pass `--lifetime` for CI tokens, for example `--lifetime 7d`.
-        # # These variables are consumed by Coder
-        # export CODER_URL=https://coder.example.com
-        # export CODER_SESSION_TOKEN=*****
-        #
-        # # Template details
-        # export CODER_TEMPLATE_NAME=kubernetes
-        # export CODER_TEMPLATE_DIR=.coder/templates/kubernetes
-        # export CODER_TEMPLATE_VERSION=$(git rev-parse --short HEAD)
-        #
-        # # Push the new template version to Coder
-        # coder templates push --yes $CODER_TEMPLATE_NAME \
-        #     --directory $CODER_TEMPLATE_DIR \
-        #         --name=$CODER_TEMPLATE_VERSION # Version name is optional
+      - name: Apply Templates
+        shell: bash
+        run: |
+          mise apply-coder
