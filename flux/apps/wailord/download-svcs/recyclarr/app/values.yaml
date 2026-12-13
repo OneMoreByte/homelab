@@ -17,7 +17,7 @@ controllers:
                 key: api_key
         image:
           repository: ghcr.io/recyclarr/recyclarr
-          tag: 9.0.0
+          tag: 9.1.0
           pullPolicy: IfNotPresent
         probes:
           liveness:
