@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - "coder/**"
+      - ".github/workflows/apply-coder.yml"
   workflow_dispatch: {}
 jobs:
   apply-coder:
