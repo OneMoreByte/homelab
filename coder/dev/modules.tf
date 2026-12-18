@@ -36,7 +36,7 @@ module "mise_install" {
 module "dotfiles" {
   count                   = data.coder_workspace.me.start_count
   source                  = "registry.coder.com/coder/dotfiles/coder"
-  version                 = "1.4.2"
+  version                 = "1.4.3"
   agent_id                = coder_agent.main.id
   default_dotfiles_branch = ""
   default_dotfiles_uri    = ""
