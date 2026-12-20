@@ -25,6 +25,8 @@ service:
     enabled: true
     controller: main
     type: LoadBalancer
+    annotations:
+       external-dns.kubernetes.io/hostname: "mqtt.jsck.network"
     ports:
       mqtt:
         enabled: true
