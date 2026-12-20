@@ -8,3 +8,4 @@ tmp
 .syncthing*
 realm.json
 .idea
+.venv

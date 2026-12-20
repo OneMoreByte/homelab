@@ -17,55 +17,6 @@ provider "kubernetes" {
   config_path = false == true ? "~/.kube/config" : null
 }
 
-data "coder_parameter" "cpu" {
-  name         = "cpu"
-  display_name = "CPU"
-  description  = "The number of CPU cores"
-  default      = "2"
-  icon         = "/icon/memory.svg"
-  mutable      = true
-  option {
-    name  = "2 Cores"
-    value = "2"
-  }
-  option {
-    name  = "4 Cores"
-    value = "4"
-  }
-  option {
-    name  = "6 Cores"
-    value = "6"
-  }
-  option {
-    name  = "8 Cores"
-    value = "8"
-  }
-}
-
-data "coder_parameter" "memory" {
-  name         = "memory"
-  display_name = "Memory"
-  description  = "The amount of memory in GB"
-  default      = "2"
-  icon         = "/icon/memory.svg"
-  mutable      = true
-  option {
-    name  = "2 GB"
-    value = "2"
-  }
-  option {
-    name  = "4 GB"
-    value = "4"
-  }
-  option {
-    name  = "6 GB"
-    value = "6"
-  }
-  option {
-    name  = "8 GB"
-    value = "8"
-  }
-}
 
 data "coder_parameter" "home_disk_size" {
   name         = "home_disk_size"
@@ -236,6 +187,7 @@ resource "kubernetes_deployment_v1" "main" {
         }
       }
       spec {
+        service_account_name = "coder-debug"
         security_context {
           run_as_user     = 1000
           fs_group        = 1000
@@ -244,7 +196,7 @@ resource "kubernetes_deployment_v1" "main" {
 
         container {
           name              = "dev"
-          image             = "codercom/example-base:ubuntu"
+          image             = "ghcr.io/onemorebyte/coder-env-shell:0.1.4"
           image_pull_policy = "Always"
           command           = ["sh", "-c", coder_agent.main.init_script]
           security_context {
@@ -260,14 +212,20 @@ resource "kubernetes_deployment_v1" "main" {
               "memory" = "512Mi"
             }
             limits = {
-              "cpu"    = "${data.coder_parameter.cpu.value}"
-              "memory" = "${data.coder_parameter.memory.value}Gi"
+              "cpu"    = "2"
+              "memory" = "1Gi"
             }
           }
           volume_mount {
             mount_path = "/home/coder"
             name       = "home"
             read_only  = false
+          }
+          volume_mount {
+            mount_path = "/home/coder/.talos/config"
+            sub_path   = "reader"
+            name       = "talos-config"
+            read_only  = true
           }
         }
 
@@ -278,24 +236,11 @@ resource "kubernetes_deployment_v1" "main" {
             read_only  = false
           }
         }
-
-        affinity {
-          // This affinity attempts to spread out all workspace pods evenly across
-          // nodes.
-          pod_anti_affinity {
-            preferred_during_scheduling_ignored_during_execution {
-              weight = 1
-              pod_affinity_term {
-                topology_key = "kubernetes.io/hostname"
-                label_selector {
-                  match_expressions {
-                    key      = "app.kubernetes.io/name"
-                    operator = "In"
-                    values   = ["coder-workspace"]
-                  }
-                }
-              }
-            }
+        volume {
+          name = "talos-config"
+          secret {
+            secret_name  = "controlplane-r"
+            default_mode = "0440"
           }
         }
       }

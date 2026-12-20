@@ -30,7 +30,8 @@ spec:
         - {name: cloudnative-pg, prune: true, dependsOn: []}
     - name: dev-spaces
       privileged: false
-      apps: []
+      apps:
+        - {name: coder-workspaces, prune: true, dependsOn: []}
     - name: dev-svcs
       privileged: false
       apps:

@@ -30,7 +30,7 @@ module "mise_install" {
   source   = "registry.coder.com/droopy4096/mise-install/coder"
   version  = "1.0.1"
   agent_id = coder_agent.main.id
-  repo_dir = module.git_clone[count.index].repo_dir
+  repo_dir = module["git-clone"][count.index].repo_dir
 }
 
 module "dotfiles" {
@@ -82,14 +82,4 @@ module "personalize" {
   version  = "2.0.0"
   agent_id = coder_agent.main.id
   path     = "~/personalize"
-}
-
-module "kasmvnc" {
-  count               = data.coder_workspace.me.start_count
-  source              = "registry.coder.com/coder/kasmvnc/coder"
-  version             = "1.3.1"
-  agent_id            = coder_agent.main.id
-  desktop_environment = "xfce"
-  kasm_version        = "1.4.0"
-  port                = 6800
 }

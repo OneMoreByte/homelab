@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - resources/coder-debug-rbac.yaml
+  - resources/coder-dev-rbac.yaml
+  - resources/controlplane-r.yml
+  - resources/controlplane-rw.yml
