@@ -28,4 +28,11 @@ for container in $containers; do
   new_version=$(uvx --from semver pysemver nextver "$current" patch)
   echo "Bumping ${container}: ${current} -> ${new_version}"
   echo "VERSION=${new_version}" > "$version_file"
+
+  for tf_file in coder/*/main.tf; do
+    if [[ -f "$tf_file" ]] && grep -qE "ghcr\.io/onemorebyte/${container}:" "$tf_file"; then
+      sed -i -E "s|(ghcr\.io/onemorebyte/${container}):[^\"]+|\1:${new_version}|g" "$tf_file"
+      echo "Updated ${tf_file} -> ${container}:${new_version}"
+    fi
+  done
 done
