@@ -12,7 +12,7 @@ module "jetbrains" {
   tooltip            = "You need to install [JetBrains Toolbox App](https://www.jetbrains.com/toolbox-app/) to use this button."
 }
 
-module "git-clone" {
+module "git_clone" {
   count             = data.coder_workspace.me.start_count
   source            = "registry.coder.com/coder/git-clone/coder"
   version           = "2.0.6"

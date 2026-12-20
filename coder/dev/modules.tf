@@ -12,7 +12,7 @@ module "jetbrains" {
   tooltip            = "You need to install [JetBrains Toolbox App](https://www.jetbrains.com/toolbox-app/) to use this button."
 }
 
-module "git-clone" {
+module "git_clone" {
   count             = data.coder_workspace.me.start_count
   source            = "registry.coder.com/coder/git-clone/coder"
   version           = "2.0.6"
@@ -30,7 +30,7 @@ module "mise_install" {
   source   = "registry.coder.com/droopy4096/mise-install/coder"
   version  = "1.0.1"
   agent_id = coder_agent.main.id
-  repo_dir = module["git-clone"][count.index].repo_dir
+  repo_dir = module.git_clone[count.index].repo_dir
 }
 
 module "dotfiles" {

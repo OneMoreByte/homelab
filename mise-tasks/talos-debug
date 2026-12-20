@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+#MISE description="Run a talos-shell debug container on a node"
+#USAGE arg "<cluster>" help="Cluster name" { choices "falinks" "wailord" }
+#USAGE arg "<node>" help="Node name or IP"
+set -euo pipefail
+
+cluster="$usage_cluster"
+node="$usage_node"
+version_file="$REPO_ROOT/containers/talos-shell/.version"
+
+version="$(grep -E '^VERSION=' "$version_file" | cut -d= -f2)"
+if [[ -z "$version" ]]; then
+  echo "ERROR: could not parse VERSION from $version_file" >&2
+  exit 1
+fi
+
+image="ghcr.io/onemorebyte/talos-shell:${version}"
+exec talosctl --context "$cluster" debug -n "$node" "$image"

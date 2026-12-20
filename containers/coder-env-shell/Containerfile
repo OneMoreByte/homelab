@@ -2,5 +2,7 @@ ARG TALOS_VERSION
 
 FROM ghcr.io/onemorebyte/base-image:${TALOS_VERSION}
 
+RUN apk add libstdc++ openssh-client xz jq
+
 USER coder
 

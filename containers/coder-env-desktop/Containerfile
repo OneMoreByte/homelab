@@ -2,6 +2,7 @@ ARG TALOS_VERSION
 
 FROM ghcr.io/onemorebyte/base-image:${TALOS_VERSION}
 
+# The kasm folks haven't released a version that explicitly supports the newest alpine, but the older one works!
 ENV KASM_VERSION=1.5.2
 ENV ALPINE_VERSION=323
 
@@ -20,5 +21,3 @@ ENV LC_ALL=en_US.UTF-8
 ENV VERSION_CODENAME=""
 
 USER coder
-RUN /bin/sh -c echo 'export XDG_CURRENT_DESKTOP=xfce' >> /home/coder/.xsessionrc; echo 'export XDG_SESSION_TYPE=x11' >> /home/coder/.xsessionrc;
-
