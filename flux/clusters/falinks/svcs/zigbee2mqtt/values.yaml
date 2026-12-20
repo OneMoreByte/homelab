@@ -23,7 +23,7 @@ defaultPodOptions:
               - key: zigbee
                 operator: In
                 values:
-                  - yes
+                  - "yes"
 service:
   main:
     controller: main
