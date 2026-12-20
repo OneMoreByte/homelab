@@ -1,7 +1,6 @@
 [tools]
 # Remote workspace tools
 coder = "latest"
-ssh = "latest"
 
 # Secret mangement
 sops = "latest"

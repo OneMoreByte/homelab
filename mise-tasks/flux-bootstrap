@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Helm install flux-operator and flux-instance. Also the recovery path when Flux is gone"
 #USAGE arg "<cluster>" help="Cluster name" { choices "falinks" "wailord" }
-#USAGE flag "--clear-stuck" help="Remove finalizers from FluxInstances/ResourceSets stuck in Terminating"
 set -euo pipefail
 cluster="$usage_cluster"
 flux_dir="$FLUX_ROOT/$cluster"
@@ -22,26 +21,13 @@ git -C "$REPO_ROOT" fetch -q origin main
 kubectl -n "$FLUX_NAMESPACE" get secret "$SOPS_SECRET" >/dev/null 2>&1 \
   || { echo "$SOPS_SECRET secret missing in $FLUX_NAMESPACE; run sops-bootstrap first" >&2; exit 1; }
 
-# A deleted FluxInstance/ResourceSet keeps its finalizer if the operator is
-# gone, and a restarted operator would then finish the delete (uninstalling
-# Flux again). Clear those first.
-stuck="$(kubectl -n "$FLUX_NAMESPACE" get fluxinstance,resourceset -o \
-  jsonpath='{range .items[?(@.metadata.deletionTimestamp)]}{.kind}/{.metadata.name}{"\n"}{end}' 2>/dev/null || true)"
-if [[ -n "$stuck" ]]; then
-  if [[ "${usage_clear_stuck:-false}" != "true" ]]; then
-    printf '%s\n' "$stuck" >&2
-    echo "objects above are stuck terminating; re-run with --clear-stuck" >&2
-    exit 1
-  fi
-  while IFS= read -r obj; do
-    echo "==> Clearing finalizers on $obj" >&2
-    kubectl -n "$FLUX_NAMESPACE" patch "$obj" --type=merge -p '{"metadata":{"finalizers":null}}'
-  done <<<"$stuck"
-fi
-
 # Chart sources come from the flux tree; versions float ('*') like the OCIRepositories.
+# --force-conflicts: the chart ships its CRDs, and on a re-bootstrap the existing
+# ones are owned by the old helm-controller field manager, which Helm 4's
+# server-side apply would otherwise refuse to overwrite.
 echo "==> Installing flux-operator" >&2
 helm upgrade --install flux-operator "$(yq '.spec.url' "$op/resources/oci-repo.yaml")" \
+  --force-conflicts \
   --namespace "$FLUX_NAMESPACE" --create-namespace \
   --values "$op/values.yaml" \
   --wait --timeout 10m

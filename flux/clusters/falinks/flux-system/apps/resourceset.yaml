@@ -46,7 +46,7 @@ spec:
         # DISABLED: - {name: nut, prune: true, dependsOn: []}
         - {name: zigbee2mqtt, prune: true, dependsOn: []}
   resourcesTemplate: |
-    <<- if not inputs.skipNamespace >>
+    <<- if not (default false inputs.skipNamespace) >>
     ---
     apiVersion: v1
     kind: Namespace
@@ -54,7 +54,7 @@ spec:
       name: << inputs.name >>
       annotations:
         fluxcd.controlplane.io/prune: disabled
-      <<- if inputs.privileged >>
+      <<- if (default false inputs.privileged) >>
       labels:
         pod-security.kubernetes.io/audit: privileged
         pod-security.kubernetes.io/audit-version: latest
