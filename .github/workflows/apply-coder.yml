@@ -18,4 +18,4 @@ jobs:
       - name: Apply Templates
         shell: bash
         run: |
-          mise apply-coder
+          mise apply-coder-templates

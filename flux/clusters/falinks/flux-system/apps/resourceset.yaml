@@ -1,0 +1,101 @@
+---
+# One entry per namespace: creates the Namespace and a Flux Kustomization per app.
+# App path convention: ./flux/clusters/falinks/<namespace>/<app>  (override dir with `dir:`)
+# Namespaces are never pruned (fluxcd.controlplane.io/prune: disabled).
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: apps
+  namespace: flux-system
+spec:
+  inputs:
+    - name: cnpg-system
+      privileged: false
+      apps:
+        - {name: cloudnative-pg, prune: true, dependsOn: []}
+    - name: flux-system
+      skipNamespace: true
+      privileged: false
+      apps:
+        - {name: flux-instance, prune: false, dependsOn: []}
+        - {name: flux-operator, prune: false, dependsOn: []}
+    - name: gateway-svcs
+      privileged: true
+      apps:
+        - {name: cert-manager, prune: true, dependsOn: []}
+        - {name: cert-manager-issuer, prune: true, dependsOn: [cert-manager]}
+        - {name: cilium-gateways, prune: true, dependsOn: [cilium, cilium-bgp]}
+        - {name: externaldns-local, prune: true, dependsOn: []}
+    - name: kube-system
+      skipNamespace: true
+      apps:
+        - {name: cilium, prune: true, dependsOn: []}
+        - {name: cilium-bgp, prune: true, dependsOn: [cilium]}
+    - name: openebs-system
+      privileged: true
+      apps:
+        - {name: openebs, prune: true, dependsOn: []}
+    - name: repo-svcs
+      privileged: false
+      apps:
+        - {name: harbor, prune: true, dependsOn: [cilium-gateways, cloudnative-pg]}
+    - name: svcs
+      privileged: true
+      apps:
+        - {name: mqtt, prune: true, dependsOn: []}
+        # DISABLED: - {name: nut, prune: true, dependsOn: []}
+        - {name: zigbee2mqtt, prune: true, dependsOn: []}
+  resourcesTemplate: |
+    <<- if not inputs.skipNamespace >>
+    ---
+    apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: << inputs.name >>
+      annotations:
+        fluxcd.controlplane.io/prune: disabled
+      <<- if inputs.privileged >>
+      labels:
+        pod-security.kubernetes.io/audit: privileged
+        pod-security.kubernetes.io/audit-version: latest
+        pod-security.kubernetes.io/enforce: privileged
+        pod-security.kubernetes.io/enforce-version: latest
+        pod-security.kubernetes.io/warn: privileged
+        pod-security.kubernetes.io/warn-version: latest
+      <<- end >>
+    <<- end >>
+    <<- range $app := inputs.apps >>
+    ---
+    apiVersion: kustomize.toolkit.fluxcd.io/v1
+    kind: Kustomization
+    metadata:
+      name: << $app.name >>
+      namespace: flux-system
+      labels:
+        app.kubernetes.io/name: << $app.name >>
+    spec:
+      commonMetadata:
+        labels:
+          app.kubernetes.io/name: << $app.name >>
+      <<- if $app.dependsOn >>
+      dependsOn:
+        <<- range $dep := $app.dependsOn >>
+        - name: << $dep >>
+        <<- end >>
+      <<- end >>
+      interval: 1h
+      path: ./flux/clusters/falinks/<< inputs.name >>/<< if $app.dir >><< $app.dir >><< else >><< $app.name >><< end >>
+      prune: << $app.prune >>
+      retryInterval: 2m
+      timeout: 5m
+      wait: false
+      targetNamespace: << inputs.name >>
+      sourceRef:
+        kind: GitRepository
+        name: flux-system
+        namespace: flux-system
+      decryption:
+        provider: sops
+        secretRef:
+          name: sops-age
+    <<- end >>

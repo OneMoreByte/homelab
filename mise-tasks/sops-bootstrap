@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+#MISE description="Generate a fresh SOPS age key, create sops-age in flux-system and re-encrypt the cluster's secrets"
+#USAGE arg "<cluster>" help="Cluster name" { choices "falinks" "wailord" }
+#USAGE flag "--force" help="Rotate the key even if sops-age already exists in the cluster"
+set -euo pipefail
+cluster="$usage_cluster"
+flux_dir="$FLUX_ROOT/$cluster"
+sops_config="$flux_dir/.sops.yaml"
+
+# Make sure kubectl/helm talk to this cluster.
+kubectl config use-context "admin@$cluster" >/dev/null
+
+if kubectl -n "$FLUX_NAMESPACE" get secret "$SOPS_SECRET" >/dev/null 2>&1 && [[ "${usage_force:-false}" != "true" ]]; then
+  echo "==> $SOPS_SECRET already exists in $cluster, nothing to do (use --force to rotate)" >&2
+  exit 0
+fi
+
+# 1. Fresh key. The private key only ever lives in this variable and the secret.
+key="$(age-keygen 2>/dev/null)"
+pub="$(age-keygen -y <<<"$key")"
+[[ "$pub" =~ ^age1[0-9a-z]{58}$ ]] || { echo "unexpected recipient format (not a classic X25519 key)" >&2; exit 1; }
+echo "==> New cluster recipient: $pub" >&2
+
+# 2. Create the secret in the cluster.
+kubectl create namespace "$FLUX_NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
+kubectl -n "$FLUX_NAMESPACE" create secret generic "$SOPS_SECRET" \
+  --from-file=age.agekey=<(printf '%s\n' "$key") \
+  --dry-run=client -o yaml | kubectl apply -f -
+unset key
+
+# 3. Swap the cluster recipient in .sops.yaml. The yubikey recipients stay; the
+#    one non-yubikey age recipient is the cluster key.
+matches="$(grep -cE '^[[:space:]]+age1[0-9a-z]+[[:space:]]*$' "$sops_config" || true)"
+[[ "$matches" == "1" ]] || { echo "expected exactly one cluster recipient line in $sops_config, found $matches" >&2; exit 1; }
+sed -i -E "s/^([[:space:]]+)age1[0-9a-z]+([[:space:]]*)$/\1${pub}\2/" "$sops_config"
+grep -q "$pub" "$sops_config" || { echo "failed to update $sops_config" >&2; exit 1; }
+
+# 4. Re-encrypt everything with the new recipient list. Decryption uses your
+#    yubikey, so expect PIN/touch prompts.
+mapfile -t files < <(grep -rlE '^sops:' "$flux_dir" --include='*.yaml' --include='*.yml' | sort)
+echo "==> Re-encrypting ${#files[@]} files (you may need to touch your yubikey)" >&2
+for f in "${files[@]}"; do
+  echo "  ${f#"$REPO_ROOT"/}" >&2
+  sops updatekeys --yes "$f"
+done
+
+echo "==> Done. Commit and push these changes before running flux-bootstrap:" >&2
+git -C "$REPO_ROOT" status --short -- "$flux_dir" >&2

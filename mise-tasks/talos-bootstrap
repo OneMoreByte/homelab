@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+#MISE description="Apply Talos config, bootstrap etcd, set up talos/kube access and install Cilium"
+#USAGE arg "<cluster>" help="Cluster name" { choices "falinks" "wailord" }
+set -euo pipefail
+cluster="$usage_cluster"
+talos_dir="$TALOS_ROOT/$cluster"
+cilium="$FLUX_ROOT/$cluster/$CILIUM_APP"
+
+# 1. Talos. There's no CNI until Cilium is installed (Flannel is removed and
+#    kube-proxy is disabled), so nodes can't go Ready yet. Skip topf's
+#    post-apply health checks, which would wait for that.
+echo "==> Applying Talos config to $cluster" >&2
+(
+  cd "$talos_dir"
+  topf apply --auto-bootstrap --skip-post-apply-checks --allow-not-ready
+  topf talosconfig
+)
+
+# 2. kubectl access: merge into ~/.kube/config, replacing this cluster's old
+#    entries (a rebuilt cluster has a new CA) and leaving other contexts alone,
+#    then switch to it so kubectl/helm talk to this cluster.
+talosctl --context "$cluster" kubeconfig --force
+kubectl config use-context "admin@$cluster" >/dev/null
+
+echo "==> Waiting for the Kubernetes API" >&2
+timeout 900 bash -c 'until kubectl get --raw /readyz >/dev/null 2>&1; do sleep 5; done' \
+  || { echo "API server did not become ready" >&2; exit 1; }
+
+# 3. Cilium: needs the Gateway API CRDs first, then the chart. Chart version,
+#    repo and values are read from the flux tree so Flux can adopt the release.
+echo "==> Installing Gateway API / policy CRDs" >&2
+while IFS= read -r url; do
+  kubectl apply --server-side -f "$url"
+done < <(yq '.resources[] | select(test("^https?://"))' "$cilium/kustomization.yaml")
+
+version="$(yq '.spec.chart.spec.version' "$cilium/resources/helm-release.yaml")"
+repo="$(yq '.spec.url' "$cilium/resources/helm-repo.yaml")"
+echo "==> Installing Cilium $version" >&2
+# Release name/namespace match what the HelmRelease uses (cilium, kube-system).
+helm upgrade --install cilium cilium \
+  --repo "$repo" --version "$version" \
+  --namespace kube-system \
+  --values "$cilium/values.yaml" \
+  --wait --timeout 10m
+
+echo "==> Waiting for nodes to go Ready" >&2
+kubectl wait --for=condition=Ready node --all --timeout=10m
+
+echo "==> Talos bootstrap of $cluster complete. Your kubectl context is now admin@$cluster" >&2

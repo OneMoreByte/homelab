@@ -1,0 +1,26 @@
+fullnameOverride: "flux"
+
+commonAnnotations:
+  kustomize.toolkit.fluxcd.io/prune: disabled
+
+instance:
+  distribution:
+    version: "2.6.4"
+    registry: "ghcr.io/fluxcd"
+    artifact: "oci://ghcr.io/controlplaneio-fluxcd/flux-operator-manifests:latest"
+  components:
+    - source-controller
+    - kustomize-controller
+    - helm-controller
+    - notification-controller
+  cluster:
+    type: kubernetes
+    size: medium
+    multitenant: false
+    networkPolicy: true
+    domain: "cluster.local"
+  sync:
+    kind: GitRepository
+    url: "https://github.com/OneMoreByte/homelab.git"
+    ref: "refs/heads/main"
+    path: "flux/clusters/falinks/flux-system/apps"

@@ -1,3 +1,48 @@
 [tools]
+# Remote workspace tools
 coder = "latest"
+ssh = "latest"
+
+# Secret mangement
+sops = "latest"
+age = "latest"
+
+# cluster management tools
+flux-operator = "latest"
+helm = "latest"
+kubectl = "latest"
+talosctl = "1.14"
+
+# Task requirements
 uv = "latest"
+yq = "latest"
+
+[env]
+REPO_ROOT = "{{config_root}}"
+TALOS_ROOT = "{{config_root}}/talos"
+FLUX_ROOT = "{{config_root}}/flux/clusters"
+FLUX_NAMESPACE = "flux-system"
+SOPS_SECRET = "sops-age"
+# App dirs inside flux/clusters/<cluster>/, read for chart repo/version/values
+CILIUM_APP = "kube-system/cilium"
+FLUX_OPERATOR_APP = "flux-system/flux-operator"
+FLUX_INSTANCE_APP = "flux-system/flux-instance"
+
+[tasks.bootstrap]
+description = "Bootstrap a cluster from scratch: talos-bootstrap, sops-bootstrap, flux-bootstrap"
+usage = 'arg "<cluster>" help="Cluster name" { choices "falinks" "wailord" }'
+run = [
+  { task = "talos-bootstrap {{usage.cluster}}" },
+  { task = "sops-bootstrap {{usage.cluster}}" },
+  { task = "bootstrap-push {{usage.cluster}}" },
+  { task = "flux-bootstrap {{usage.cluster}}" },
+]
+
+# Flux syncs from GitHub, so the re-encrypted secrets must be pushed before
+# flux-bootstrap. This only asks; flux-bootstrap verifies it.
+[tasks.bootstrap-push]
+description = "Confirm the re-encrypted secrets have been pushed"
+hide = true
+usage = 'arg "<cluster>" { choices "falinks" "wailord" }'
+confirm = "Have you committed and pushed the re-encrypted secrets to origin/main?"
+run = 'git status --short -- flux/clusters/{{usage.cluster}}'
