@@ -1,9 +1,9 @@
-apiVersion: fluxcd.controlplane.io/v1
-kind: FluxInstance
-metadata:
-  name: flux
-  namespace: flux-system
-spec:
+fullnameOverride: "flux"
+
+commonAnnotations:
+  kustomize.toolkit.fluxcd.io/prune: disabled
+
+instance:
   distribution:
     version: "2.6.4"
     registry: "ghcr.io/fluxcd"
