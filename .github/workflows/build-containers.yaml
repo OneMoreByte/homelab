@@ -3,7 +3,8 @@ name: Build containers
 on:
   push:
     paths:
-      - "containers/**/*"
+      - "containers/**/.version"
+      - "containers/base-image/**"
       - "talos"
   workflow_dispatch: {}
 

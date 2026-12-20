@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+#MISE description="Bump patch version for changed containers"
+#MISE tools={uv="latest"}
+set -euo pipefail
+
+containers="${CONTAINERS:-}"
+
+if [[ -z "$containers" ]]; then
+  containers=$(git diff --name-only HEAD~1 HEAD | grep "^containers/" | grep -v '/\.version$' | cut -d/ -f2 | sort -u | xargs || true)
+fi
+
+if [[ -z "$containers" ]]; then
+  echo "No containers to bump."
+  exit 0
+fi
+
+for container in $containers; do
+  version_file="containers/${container}/.version"
+  if [[ ! -f "$version_file" ]]; then
+    echo "No ${version_file}, skipping ${container}"
+    continue
+  fi
+  current=$(grep -E '^VERSION=' "$version_file" | cut -d= -f2)
+  if [[ -z "$current" ]]; then
+    echo "WARN: could not parse version in $version_file, skipping"
+    continue
+  fi
+  new_version=$(uvx --from semver pysemver nextver "$current" patch)
+  echo "Bumping ${container}: ${current} -> ${new_version}"
+  echo "VERSION=${new_version}" > "$version_file"
+done

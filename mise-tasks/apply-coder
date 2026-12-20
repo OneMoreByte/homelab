@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Push all coder templates in the coder directory"
+set -euo pipefail
+for dir in coder/*/; do
+  name=$(basename "$dir")
+  echo "==> Pushing template: $name"
+  coder templates push "$name" --directory "$dir" --yes
+done
