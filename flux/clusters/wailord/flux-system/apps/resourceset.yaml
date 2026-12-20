@@ -123,7 +123,7 @@ spec:
       apps:
         - {name: zfs-scrub, prune: true, dependsOn: []}
   resourcesTemplate: |
-    <<- if not (default false inputs.skipNamespace) >>
+    <<- if not (index inputs "skipNamespace") >>
     ---
     apiVersion: v1
     kind: Namespace
@@ -161,7 +161,7 @@ spec:
         <<- end >>
       <<- end >>
       interval: 1h
-      path: ./flux/clusters/wailord/<< inputs.name >>/<< if $app.dir >><< $app.dir >><< else >><< $app.name >><< end >>
+      path: ./flux/clusters/wailord/<< inputs.name >>/<< if (index $app "dir") >><< index $app "dir" >><< else >><< $app.name >><< end >>
       prune: << $app.prune >>
       retryInterval: 2m
       timeout: 5m
