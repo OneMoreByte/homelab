@@ -4,7 +4,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/immich-app/immich-server
-          tag: v4.0.0
+          tag: v4.0.1
         env:
           REDIS_HOSTNAME: "immich-valkey"
           UID: 11337
@@ -117,7 +117,7 @@ controllers:
               failureThreshold: 60
         image:
           repository: ghcr.io/immich-app/immich-machine-learning
-          tag: v4.0.0-openvino
+          tag: v4.0.1-openvino
         securityContext:
           privileged: true
           runAsUser: 0
