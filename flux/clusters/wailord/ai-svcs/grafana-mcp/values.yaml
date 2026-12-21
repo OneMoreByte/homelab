@@ -14,17 +14,18 @@ controllers:
           - streamable-http
           - --address
           - 0.0.0.0:8080
+          - --allowed-hosts
+          - grafana-mcp-main.ai-svcs.svc.cluster.local:8080,grafana-mcp-main.ai-svcs.svc:8080,grafana-mcp-main.ai-svcs:8080,grafana-mcp-main:8080,localhost:8080,127.0.0.1:8080
           - --disable-write
         env:
           GRAFANA_URL: http://grafana.metrics.svc.cluster.local:80
+          GRAFANA_ORG_ID: "1"
           GRAFANA_USAGE_STATS: disabled
         envFrom:
-          # Create a SOPS-encrypted Secret named `grafana-mcp-secret` in `ai-svcs`
-          # with GRAFANA_SERVICE_ACCOUNT_TOKEN (Viewer role) and optionally
-          # MCP_GRAFANA_SERVER_TOKEN.
           - secretRef:
               name: grafana-mcp-secret
-              optional: true
+          - secretRef:
+              name: grafana-mcp-auth
         resources:
           requests:
             cpu: 25m

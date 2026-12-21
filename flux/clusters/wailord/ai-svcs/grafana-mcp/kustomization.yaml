@@ -15,3 +15,4 @@ resources:
   - resources/helm-release.yaml
   - resources/oci-repo.yaml
   - resources/grafana-readonly.yaml
+  - resources/grafana-mcp-auth.yaml

@@ -6,3 +6,4 @@ resources:
   - resources/coder-dev-rbac.yaml
   - resources/controlplane-r.yml
   - resources/controlplane-rw.yml
+  - resources/grafana-mcp-auth.yaml
