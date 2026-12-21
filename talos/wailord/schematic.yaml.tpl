@@ -12,6 +12,7 @@ customization:
       - siderolabs/ctr
 {{- if eq .Node.Host "producers.jsck.network" }}
       # Additional extensions for producers (bulk-datastore, Arc GPU)
+      - siderolabs/nfs-server
       - siderolabs/nfsd
       - siderolabs/nfs-utils
       - siderolabs/xe

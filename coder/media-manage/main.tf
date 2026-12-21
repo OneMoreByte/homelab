@@ -269,6 +269,16 @@ resource "kubernetes_deployment_v1" "main" {
             name       = "home"
             read_only  = false
           }
+          volume_mount {
+            mount_path = "/home/media-svcs/plex-files"
+            name       = "plex-files"
+            read_only  = false
+          }
+          volume_mount {
+            mount_path = "/home/media-svcs/music"
+            name       = "music"
+            read_only  = false
+          }
         }
 
         volume {
@@ -276,6 +286,20 @@ resource "kubernetes_deployment_v1" "main" {
           persistent_volume_claim {
             claim_name = kubernetes_persistent_volume_claim_v1.home.metadata.0.name
             read_only  = false
+          }
+        }
+        volume {
+          name = "plex-files"
+          nfs {
+            server = "192.168.13.12" # producers.jsck.network
+            path   = "/var/mnt/store/plex-files"
+          }
+        }
+        volume {
+          name = "music"
+          nfs {
+            server = "192.168.13.12" # producers.jsck.network
+            path   = "/var/mnt/store/music"
           }
         }
       }

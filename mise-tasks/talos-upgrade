@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+#MISE description="Apply Talos config, upgrade Talos nodes, and upgrade Kubernetes"
+#USAGE arg "<cluster>" help="Cluster name" { choices "falinks" "wailord" }
+#USAGE flag "--dry-run" help="Only show what changes/upgrades would be performed"
+set -euo pipefail
+
+cluster="$usage_cluster"
+talos_dir="$TALOS_ROOT/$cluster"
+dry_run="${usage_dry_run:-false}"
+
+cd "$talos_dir"
+
+echo "Submitting talos schematics"
+topf schematic-ids --submit-to-factory
+
+k8s_version="$(yq '.kubernetesVersion' 'topf.yaml')"
+if [[ -z "$k8s_version" || "$k8s_version" == "null" ]]; then
+  echo "ERROR: could not read kubernetesVersion from topf.yaml" >&2
+  exit 1
+fi
+
+dry_run_args=()
+if [[ "$dry_run" == "true" ]]; then
+  dry_run_args+=(--dry-run)
+fi
+
+# 1. Apply any pending Talos machine configuration changes.
+echo "==> Applying Talos config to $cluster" >&2
+(
+  topf apply "${dry_run_args[@]}"
+)
+
+# 2. Upgrade Talos OS on each node to the version in topf.yaml.
+echo "==> Upgrading Talos on $cluster" >&2
+(
+  topf upgrade "${dry_run_args[@]}"
+)
+
+# 3. Upgrade Kubernetes control plane components and kubelet to match topf.yaml.
+echo "==> Upgrading Kubernetes on $cluster to $k8s_version" >&2
+talosctl --context "$cluster" upgrade-k8s --to "$k8s_version" "${dry_run_args[@]}"
+
+echo "==> Talos and Kubernetes upgrade of $cluster complete" >&2
