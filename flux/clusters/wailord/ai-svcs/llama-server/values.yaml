@@ -1,0 +1,155 @@
+global:
+  alwaysAppendIdentifierToResourceName: true
+controllers:
+  main:
+    enabled: true
+    strategy: Recreate
+    initContainers:
+      wait-for-zfs:
+        image:
+          repository: busybox
+          tag: latest
+        command:
+          - /bin/sh
+          - -c
+          - |
+            if [ ! -f /var/mnt/fast-store/mount-state/.mounted ]; then
+              echo "Waiting for ZFS mount..."
+              sleep 30
+              exit 1
+            fi
+    containers:
+      main:
+        image:
+          repository: ghcr.io/ggml-org/llama.cpp
+          tag: server-vulkan
+          pullPolicy: Always
+        args:
+          - --host
+          - "0.0.0.0"
+          - --port
+          - "8080"
+          - --models-dir
+          - /models
+          - --models-preset
+          - /config/models.ini
+          - --models-max
+          - "1"
+          - --sleep-idle-seconds
+          - "600"
+          - --metrics
+        env:
+          TZ: America/Chicago
+          LLAMA_CACHE: /cache
+        resources:
+          requests:
+            cpu: "2"
+            memory: 4Gi
+            gpu.intel.com/xe: "1"
+          limits:
+            cpu: "16"
+            memory: 96Gi
+            gpu.intel.com/xe: "1"
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /health
+                port: 8080
+              initialDelaySeconds: 15
+              periodSeconds: 30
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /health
+                port: 8080
+              initialDelaySeconds: 10
+              periodSeconds: 10
+
+defaultPodOptions:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: app
+                operator: In
+                values:
+                  - bulk-datastore
+  securityContext:
+    supplementalGroups:
+      - 39
+      - 105
+
+service:
+  main:
+    controller: main
+    ports:
+      http:
+        port: &svc_port 8080
+
+serviceMonitor:
+  main:
+    enabled: true
+    service:
+      identifier: main
+    endpoints:
+      - port: http
+        scheme: http
+
+route:
+  main:
+    kind: HTTPRoute
+    parentRefs:
+      - name: "internal"
+        namespace: "gateway-svcs"
+        sectionName: websecure-gw
+    hostnames:
+      - "llama.jsck.network"
+    rules:
+      - name: "default"
+        backendRefs:
+          - identifier: main
+            port: *svc_port
+        matches:
+          - path:
+              value: /
+              type: PathPrefix
+
+persistence:
+  models:
+    enabled: true
+    type: hostPath
+    hostPath: /var/mnt/fast-store/k8s-hostpath/llama-server/models
+    hostPathType: DirectoryOrCreate
+    advancedMounts:
+      main:
+        main:
+          - path: /models
+  cache:
+    enabled: true
+    type: hostPath
+    hostPath: /var/mnt/fast-store/k8s-hostpath/llama-server/cache
+    hostPathType: DirectoryOrCreate
+    advancedMounts:
+      main:
+        main:
+          - path: /cache
+  presets:
+    enabled: true
+    type: configMap
+    name: llama-server-presets
+    advancedMounts:
+      main:
+        main:
+          - path: /config/models.ini
+            subPath: models.ini
+            readOnly: true
+  mountstate-fast:
+    enabled: true
+    type: hostPath
+    hostPath: /var/mnt/fast-store/mount-state

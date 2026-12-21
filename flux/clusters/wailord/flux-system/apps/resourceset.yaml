@@ -15,7 +15,8 @@ spec:
         - {name: spoolman, prune: true, dependsOn: [longhorn, cilium-gateways, cloudnative-pg]}
     - name: ai-svcs
       privileged: true
-      apps: []
+      apps:
+        - {name: llama-server, prune: true, dependsOn: [cilium-gateways]}
     - name: auth
       privileged: false
       apps:
