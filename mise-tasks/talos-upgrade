@@ -36,8 +36,14 @@ echo "==> Upgrading Talos on $cluster" >&2
   topf upgrade "${dry_run_args[@]}"
 )
 
+upgrade_node="$(yq -r '[.nodes[] | select(.role == "control-plane") | .ip][0]' 'topf.yaml')"
+if [[ -z "upgrade_node" || "upgrade_node" == "null" ]]; then
+  echo "ERROR: could not find a control-plane node in topf.yaml to use as k8s upgrade node" >&2
+  exit 1
+fi
+
 # 3. Upgrade Kubernetes control plane components and kubelet to match topf.yaml.
-echo "==> Upgrading Kubernetes on $cluster to $k8s_version" >&2
-talosctl --context "$cluster" upgrade-k8s --to "$k8s_version" "${dry_run_args[@]}"
+echo "==> Upgrading Kubernetes on $cluster to $k8s_version via $cp_node" >&2
+talosctl --context "$cluster" -n "$upgrade_node" upgrade-k8s --to "$k8s_version" "${dry_run_args[@]}"
 
 echo "==> Talos and Kubernetes upgrade of $cluster complete" >&2
