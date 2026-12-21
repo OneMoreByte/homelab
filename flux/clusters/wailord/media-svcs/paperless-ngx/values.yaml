@@ -8,7 +8,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/paperless-ngx/paperless-ngx
-          tag: 3.6.2
+          tag: 3.6.3
           pullPolicy: IfNotPresent
         env:
           TZ: UTC
