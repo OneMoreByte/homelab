@@ -33,6 +33,9 @@ coder:
           key: url
     - name: CODER_OAUTH2_GITHUB_DEFAULT_PROVIDER_ENABLE
       value: "false"
+    # Let coder access the service ip space
+    - name: CODER_MCP_ALLOWED_PRIVATE_CIDRS
+      value: "10.96.0.0/12"
 
 
   serviceAccount:

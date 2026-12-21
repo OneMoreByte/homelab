@@ -45,6 +45,7 @@ controllers:
               periodSeconds: 10
 
 defaultPodOptions:
+  automountServiceAccountToken: true
   securityContext:
     runAsNonRoot: true
     runAsUser: 65532

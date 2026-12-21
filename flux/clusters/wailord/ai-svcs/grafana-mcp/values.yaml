@@ -17,6 +17,7 @@ controllers:
           - --disable-write
         env:
           GRAFANA_URL: http://grafana.metrics.svc.cluster.local:80
+          GRAFANA_USAGE_STATS: disabled
         envFrom:
           # Create a SOPS-encrypted Secret named `grafana-mcp-secret` in `ai-svcs`
           # with GRAFANA_SERVICE_ACCOUNT_TOKEN (Viewer role) and optionally
@@ -41,8 +42,7 @@ controllers:
             enabled: true
             custom: true
             spec:
-              httpGet:
-                path: /healthz
+              tcpSocket:
                 port: 8080
               initialDelaySeconds: 5
               periodSeconds: 30
@@ -50,8 +50,7 @@ controllers:
             enabled: true
             custom: true
             spec:
-              httpGet:
-                path: /healthz
+              tcpSocket:
                 port: 8080
               initialDelaySeconds: 5
               periodSeconds: 10
