@@ -1,0 +1,70 @@
+global:
+  alwaysAppendIdentifierToResourceName: true
+
+controllers:
+  main:
+    enabled: true
+    serviceAccount:
+      name: kubernetes-mcp
+    containers:
+      main:
+        image:
+          repository: ghcr.io/containers/kubernetes-mcp-server
+          tag: v0.2.0
+        args:
+          - --config
+          - /etc/kubernetes-mcp/config.toml
+        resources:
+          requests:
+            cpu: 25m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 8080
+              initialDelaySeconds: 5
+              periodSeconds: 30
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 8080
+              initialDelaySeconds: 5
+              periodSeconds: 10
+
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+
+persistence:
+  config:
+    enabled: true
+    type: configMap
+    name: kubernetes-mcp-config
+    advancedMounts:
+      main:
+        main:
+          - path: /etc/kubernetes-mcp/config.toml
+            subPath: config.toml
+            readOnly: true
+
+service:
+  main:
+    controller: main
+    ports:
+      http:
+        port: 8080

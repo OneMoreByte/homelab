@@ -16,7 +16,11 @@ spec:
     - name: ai-svcs
       privileged: true
       apps:
+        - {name: flux-operator-mcp, prune: true, dependsOn: [coder-workspaces]}
+        - {name: grafana-mcp, prune: true, dependsOn: [grafana]}
+        - {name: kubernetes-mcp, prune: true, dependsOn: [coder-workspaces]}
         - {name: llama-server, prune: true, dependsOn: [cilium-gateways]}
+        - {name: prometheus-mcp, prune: true, dependsOn: [prometheus]}
     - name: auth
       privileged: false
       apps:

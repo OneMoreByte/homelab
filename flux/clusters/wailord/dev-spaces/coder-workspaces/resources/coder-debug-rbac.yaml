@@ -10,11 +10,73 @@ kind: ClusterRole
 metadata:
   name: coder-debug-readonly
 rules:
-  - apiGroups: ["*"]
+  # Core resources (explicitly excludes secrets, pods/exec, pods/attach,
+  # pods/portforward, pods/proxy, services/proxy, and nodes/proxy)
+  - apiGroups: [""]
+    resources:
+      - configmaps
+      - endpoints
+      - events
+      - limitranges
+      - namespaces
+      - namespaces/status
+      - nodes
+      - nodes/status
+      - persistentvolumeclaims
+      - persistentvolumeclaims/status
+      - persistentvolumes
+      - persistentvolumes/status
+      - pods
+      - pods/log
+      - pods/status
+      - replicationcontrollers
+      - replicationcontrollers/scale
+      - replicationcontrollers/status
+      - resourcequotas
+      - resourcequotas/status
+      - serviceaccounts
+      - services
+      - services/status
+    verbs: ["get", "list", "watch"]
+
+  # Standard Kubernetes API groups
+  - apiGroups:
+      - apiextensions.k8s.io
+      - apps
+      - autoscaling
+      - batch
+      - coordination.k8s.io
+      - discovery.k8s.io
+      - events.k8s.io
+      - metrics.k8s.io
+      - networking.k8s.io
+      - node.k8s.io
+      - policy
+      - rbac.authorization.k8s.io
+      - scheduling.k8s.io
+      - storage.k8s.io
     resources: ["*"]
     verbs: ["get", "list", "watch"]
-  - nonResourceURLs: ["*"]
-    verbs: ["get"]
+
+  # Cluster CRDs (Flux, Cilium, Gateway API, cert-manager, Longhorn, DBs, Monitoring, NFD)
+  - apiGroups:
+      - acme.cert-manager.io
+      - cert-manager.io
+      - cilium.io
+      - fluxcd.controlplane.io
+      - gateway.networking.k8s.io
+      - helm.toolkit.fluxcd.io
+      - image.toolkit.fluxcd.io
+      - k8s.mariadb.com
+      - kustomize.toolkit.fluxcd.io
+      - longhorn.io
+      - monitoring.coreos.com
+      - nfd.k8s-sigs.io
+      - notification.toolkit.fluxcd.io
+      - postgresql.cnpg.io
+      - source.toolkit.fluxcd.io
+    resources: ["*"]
+    verbs: ["get", "list", "watch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding

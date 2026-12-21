@@ -1,0 +1,70 @@
+global:
+  alwaysAppendIdentifierToResourceName: true
+
+controllers:
+  main:
+    enabled: true
+    containers:
+      main:
+        image:
+          repository: docker.io/grafana/mcp-grafana
+          tag: 2.10.0
+        args:
+          - -t
+          - streamable-http
+          - --address
+          - 0.0.0.0:8080
+          - --disable-write
+        env:
+          GRAFANA_URL: http://grafana.metrics.svc.cluster.local:80
+        envFrom:
+          # Create a SOPS-encrypted Secret named `grafana-mcp-secret` in `ai-svcs`
+          # with GRAFANA_SERVICE_ACCOUNT_TOKEN (Viewer role) and optionally
+          # MCP_GRAFANA_SERVER_TOKEN.
+          - secretRef:
+              name: grafana-mcp-secret
+              optional: true
+        resources:
+          requests:
+            cpu: 25m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /healthz
+                port: 8080
+              initialDelaySeconds: 5
+              periodSeconds: 30
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /healthz
+                port: 8080
+              initialDelaySeconds: 5
+              periodSeconds: 10
+
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+
+service:
+  main:
+    controller: main
+    ports:
+      http:
+        port: 8080

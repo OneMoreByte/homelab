@@ -1,0 +1,66 @@
+global:
+  alwaysAppendIdentifierToResourceName: true
+
+controllers:
+  main:
+    enabled: true
+    containers:
+      main:
+        image:
+          repository: ghcr.io/pab1it0/prometheus-mcp-server
+          tag: 1.6.2
+        env:
+          PROMETHEUS_URL: http://prometheus-kube-prometheus-prometheus.metrics.svc.cluster.local:9090
+          PROMETHEUS_MCP_SERVER_TRANSPORT: http
+          PROMETHEUS_MCP_BIND_HOST: 0.0.0.0
+          PROMETHEUS_MCP_BIND_PORT: "8080"
+          PROMETHEUS_MCP_STATELESS_HTTP: "true"
+        resources:
+          requests:
+            cpu: 25m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 8080
+              initialDelaySeconds: 10
+              periodSeconds: 30
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 8080
+              initialDelaySeconds: 5
+              periodSeconds: 10
+
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+
+persistence:
+  tmp:
+    enabled: true
+    type: emptyDir
+    globalMounts:
+      - path: /tmp
+
+service:
+  main:
+    controller: main
+    ports:
+      http:
+        port: 8080

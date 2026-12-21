@@ -1,0 +1,65 @@
+global:
+  alwaysAppendIdentifierToResourceName: true
+
+controllers:
+  main:
+    enabled: true
+    serviceAccount:
+      name: flux-operator-mcp
+    containers:
+      main:
+        image:
+          repository: ghcr.io/controlplaneio-fluxcd/flux-operator-mcp
+          tag: v0.65.0
+        args:
+          - serve
+          - --transport
+          - http
+          - --addr
+          - 0.0.0.0
+          - --port
+          - "8080"
+          - --read-only
+          - --mask-secrets
+        resources:
+          requests:
+            cpu: 25m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 8080
+              initialDelaySeconds: 5
+              periodSeconds: 30
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 8080
+              initialDelaySeconds: 5
+              periodSeconds: 10
+
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+
+service:
+  main:
+    controller: main
+    ports:
+      http:
+        port: 8080
