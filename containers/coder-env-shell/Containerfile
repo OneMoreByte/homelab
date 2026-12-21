@@ -4,5 +4,11 @@ FROM ghcr.io/onemorebyte/base-image:${TALOS_VERSION}
 
 RUN apk add libstdc++ openssh-client xz jq gcompat libc6-compat
 
+RUN apk add openjdk25-jre-headless
+ENV TB_JAVA_HOME=/usr/lib/jvm/java-25-openjdk
+# PyCharm's own server also ships a glibc Java; point it at the musl one too
+ENV PYCHARM_JDK=/usr/lib/jvm/java-25-openjdk
+
+
 USER coder
 
