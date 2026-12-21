@@ -25,22 +25,21 @@ controllers:
           tag: server-vulkan
           pullPolicy: Always
         args:
-          - --host
-          - "0.0.0.0"
-          - --port
-          - "8080"
           - --models-dir
           - /models
           - --models-preset
           - /config/models.ini
           - --models-max
           - "1"
-          - --sleep-idle-seconds
-          - "600"
           - --metrics
         env:
           TZ: America/Chicago
           LLAMA_CACHE: /cache
+          LLAMA_ARG_HOST: "0.0.0.0"
+          LLAMA_ARG_PORT: "8080"
+        envFrom:
+          - secretRef:
+              name: llama-server-api-key
         resources:
           requests:
             cpu: "2"
@@ -92,9 +91,10 @@ service:
       http:
         port: &svc_port 8080
 
+# Disabled in router mode with LLAMA_API_KEY (/metrics requires auth + ?model=<id>)
 serviceMonitor:
   main:
-    enabled: true
+    enabled: false
     service:
       identifier: main
     endpoints:
