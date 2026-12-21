@@ -292,14 +292,14 @@ resource "kubernetes_deployment_v1" "main" {
           name = "plex-files"
           nfs {
             server = "192.168.13.12" # producers.jsck.network
-            path   = "/var/mnt/store/plex-files"
+            path   = "/plex-files" # relative to NFSv4 root (fsid=0) /var/mnt/store
           }
         }
         volume {
           name = "music"
           nfs {
             server = "192.168.13.12" # producers.jsck.network
-            path   = "/var/mnt/store/music"
+            path   = "/music" # relative to NFSv4 root (fsid=0) /var/mnt/store
           }
         }
       }

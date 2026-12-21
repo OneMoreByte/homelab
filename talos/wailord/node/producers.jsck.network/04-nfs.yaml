@@ -5,7 +5,12 @@ kind: EtcFileConfig
 name: exports
 mode: 0o644
 contents: |
-  /var/mnt/store/plex-files 192.168.13.0/24(rw,sync,no_subtree_check,fsid=1,mountpoint)
+  # NFSv4 pseudo-root. Required because Talos' / is an overlay fs without a UUID,
+  # so rpc.mountd can't auto-export it ("Cannot export /, ... fsid= required").
+  # NFSv4 clients mount paths relative to this, e.g. 192.168.13.12:/plex-files
+  /var/mnt/store 192.168.13.0/24(ro,fsid=0,no_subtree_check)
+  # crossmnt: plex-files has child datasets (Anime, Movies, Shows)
+  /var/mnt/store/plex-files 192.168.13.0/24(rw,sync,no_subtree_check,crossmnt,fsid=1,mountpoint)
   /var/mnt/store/music 192.168.13.0/24(rw,sync,no_subtree_check,fsid=2,mountpoint)
 ---
 apiVersion: v1alpha1
