@@ -2,14 +2,16 @@ ARG TALOS_VERSION
 
 FROM ghcr.io/onemorebyte/base-image:${TALOS_VERSION}
 
-# util-linux-misc: JetBrains Toolbox deploy script needs `setsid --wait` (busybox setsid lacks it)
 RUN apk add libstdc++ openssh-client xz jq gcompat libc6-compat util-linux-misc
 
-RUN apk add openjdk25-jre-headless
-ENV TB_JAVA_HOME=/usr/lib/jvm/java-25-openjdk
-# PyCharm's own server also ships a glibc Java; point it at the musl one too
-ENV PYCHARM_JDK=/usr/lib/jvm/java-25-openjdk
-
+# Provide the coder env a jbr runtime that can work with muslc
+ARG JBR_VERSION=25.0.5.1-linux-musl-x64-b635.117
+RUN mkdir -p /opt/jbr && \
+    wget -qO- https://cache-redirector.jetbrains.com/intellij-jbr/jbr-${JBR_VERSION}.tar.gz \
+      | tar -xz -C /opt/jbr --strip-components 1 && \
+    /opt/jbr/bin/java -version
+ENV PYCHARM_JDK=/opt/jbr
+ENV TB_JAVA_HOME=/opt/jbr
 
 USER coder
 
