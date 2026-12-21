@@ -256,12 +256,14 @@ resource "kubernetes_deployment_v1" "main" {
           }
           resources {
             requests = {
-              "cpu"    = "250m"
-              "memory" = "512Mi"
+              "cpu"         = "250m"
+              "memory"      = "512Mi"
+              "amd.com/gpu" = "1"
             }
             limits = {
-              "cpu"    = "${data.coder_parameter.cpu.value}"
-              "memory" = "${data.coder_parameter.memory.value}Gi"
+              "cpu"         = "${data.coder_parameter.cpu.value}"
+              "memory"      = "${data.coder_parameter.memory.value}Gi"
+              "amd.com/gpu" = "1"
             }
           }
           volume_mount {
@@ -292,14 +294,14 @@ resource "kubernetes_deployment_v1" "main" {
           name = "plex-files"
           nfs {
             server = "192.168.13.12" # producers.jsck.network
-            path   = "/plex-files" # relative to NFSv4 root (fsid=0) /var/mnt/store
+            path   = "/plex-files"   # relative to NFSv4 root (fsid=0) /var/mnt/store
           }
         }
         volume {
           name = "music"
           nfs {
             server = "192.168.13.12" # producers.jsck.network
-            path   = "/music" # relative to NFSv4 root (fsid=0) /var/mnt/store
+            path   = "/music"        # relative to NFSv4 root (fsid=0) /var/mnt/store
           }
         }
       }

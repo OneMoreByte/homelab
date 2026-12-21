@@ -112,6 +112,7 @@ spec:
     - name: node-feature-discovery
       privileged: true
       apps:
+        - {name: amd-nfd, prune: true, dependsOn: [nfd]}
         - {name: intel-nfd, prune: true, dependsOn: [nfd]}
         - {name: nfd, prune: true, dependsOn: []}
     - name: svcs

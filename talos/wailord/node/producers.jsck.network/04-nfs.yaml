@@ -9,8 +9,13 @@ contents: |
   # so rpc.mountd can't auto-export it ("Cannot export /, ... fsid= required").
   # NFSv4 clients mount paths relative to this, e.g. 192.168.13.12:/plex-files
   /var/mnt/store 192.168.13.0/24(ro,fsid=0,no_subtree_check)
-  # crossmnt: plex-files has child datasets (Anime, Movies, Shows)
-  /var/mnt/store/plex-files 192.168.13.0/24(rw,sync,no_subtree_check,crossmnt,fsid=1,mountpoint)
+  # plex-files has child ZFS datasets; export them explicitly so NFSv4 crosses into them.
+  # Do NOT use `crossmnt`: rpc.mountd then reads /etc/mtab (absent on Talos) without a
+  # NULL check and segfaults (getmntent(NULL) in musl).
+  /var/mnt/store/plex-files 192.168.13.0/24(rw,sync,no_subtree_check,fsid=1,mountpoint)
+  /var/mnt/store/plex-files/Anime 192.168.13.0/24(rw,sync,no_subtree_check,fsid=3,mountpoint)
+  /var/mnt/store/plex-files/Movies 192.168.13.0/24(rw,sync,no_subtree_check,fsid=4,mountpoint)
+  /var/mnt/store/plex-files/Shows 192.168.13.0/24(rw,sync,no_subtree_check,fsid=5,mountpoint)
   /var/mnt/store/music 192.168.13.0/24(rw,sync,no_subtree_check,fsid=2,mountpoint)
 ---
 apiVersion: v1alpha1
