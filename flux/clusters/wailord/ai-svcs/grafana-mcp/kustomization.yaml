@@ -16,3 +16,4 @@ resources:
   - resources/oci-repo.yaml
   - resources/grafana-readonly.yaml
   - resources/grafana-mcp-auth.yaml
+  - resources/network-policy.yaml

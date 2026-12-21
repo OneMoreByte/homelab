@@ -18,3 +18,4 @@ resources:
   - resources/helm-release.yaml
   - resources/oci-repo.yaml
   - resources/rbac.yaml
+  - resources/network-policy.yaml
