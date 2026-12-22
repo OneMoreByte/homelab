@@ -1,6 +1,9 @@
 env:
   GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: true
 
+deploymentStrategy:
+  type: "Recreate"
+
 dashboards:
   default:
     hubble-dashboard:
