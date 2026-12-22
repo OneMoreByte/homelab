@@ -180,8 +180,7 @@ service:
         protocol: HTTP
   machine-learning:
     enabled: true
-    controller: main
-    primary: true
+    controller: machine-learning
     type: ClusterIP
     ports:
       http:
