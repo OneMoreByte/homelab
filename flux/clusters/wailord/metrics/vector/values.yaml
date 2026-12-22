@@ -97,7 +97,8 @@ customConfig:
           .timestamp = now()
         }
         .message = parse_json(.msg) ?? .msg
-        .level = del(."talos-level") ?? "unknown"
+        .level = del(."talos-level")
+        if .level == null { .level = "unknown" }
         .node = "${NODE_NAME}"
         del(.msg)
         del(."talos-time")
@@ -112,8 +113,10 @@ customConfig:
           .timestamp = now()
         }
         .message = parse_json(.msg) ?? .msg
-        .level = del(."talos-level") ?? "unknown"
-        .service = del(."talos-service") ?? "unknown"
+        .level = del(."talos-level")
+        if .level == null { .level = "unknown" }
+        .service = del(."talos-service")
+        if .service == null { .service = "unknown" }
         .node = "${NODE_NAME}"
         del(.msg)
         del(."talos-time")
