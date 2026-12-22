@@ -63,6 +63,16 @@ customConfig:
       source: |
         .log = parse_json(.message) ?? .message
         del(.message)
+        .service_name = .kubernetes.pod_labels."app.kubernetes.io/name"
+        if .service_name == null {
+          .service_name = .kubernetes.pod_labels.app
+        }
+        if .service_name == null {
+          .service_name = .kubernetes.container_name
+        }
+        if .service_name == null {
+          .service_name = "unknown"
+        }
     audit_parser:
       type: remap
       inputs:
@@ -136,6 +146,7 @@ customConfig:
       labels:
         cluster: wailord
         source: talos-kernel
+        service_name: talos-kernel
         node: '{{ "{{ node }}" }}'
         level: '{{ "{{ level }}" }}'
     talos-service-loki:
@@ -171,6 +182,7 @@ customConfig:
       labels:
         cluster: wailord
         source: k8s-logs
+        service_name: '{{ "{{ service_name }}" }}'
         namespace: '{{ "{{ kubernetes.pod_namespace }}" }}'
         pod: '{{ "{{ kubernetes.pod_name }}" }}'
         container: '{{ "{{ kubernetes.container_name }}" }}'
@@ -190,4 +202,5 @@ customConfig:
       labels:
         cluster: wailord
         source: k8s-audit
+        service_name: k8s-audit
         node: "${NODE_NAME}"
