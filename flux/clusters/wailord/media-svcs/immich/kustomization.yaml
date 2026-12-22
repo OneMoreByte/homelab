@@ -16,7 +16,7 @@ resources:
   - resources/oci-repo.yaml
   - resources/postgres.yaml
   - resources/postgres-db-secret.yaml
-  - resources/immich-config.yaml
+  - resources/immich-oidc.yaml
   - resources/cluster-backup-creds.yaml
   - resources/valkey-helm-release.yaml
   - resources/valkey-helm-repo.yaml
