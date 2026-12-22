@@ -6,7 +6,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/music-assistant/server
-          tag: 3.10.12
+          tag: 2.11.1
           pullPolicy: IfNotPresent
         env:
           TZ: America/Chicago
