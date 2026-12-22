@@ -3,7 +3,7 @@ kind: Cluster
 metadata:
   name: paperless-pg-cluster
 spec:
-  imageName: ghcr.io/cloudnative-pg/postgresql:17.12-standard-trixie
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie
   instances: 3
   bootstrap:
     initdb:
