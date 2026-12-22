@@ -1,0 +1,91 @@
+deploymentMode: SingleBinary
+
+loki:
+  auth_enabled: true
+  analytics:
+    reporting_enabled: false
+  commonConfig:
+    replication_factor: 1
+  storage:
+    type: filesystem
+  schemaConfig:
+    configs:
+      - from: "2024-04-01"
+        store: tsdb
+        object_store: filesystem
+        schema: v13
+        index:
+          prefix: loki_index_
+          period: 24h
+  compactor:
+    working_directory: /var/loki/compactor
+    retention_enabled: true
+    delete_request_store: filesystem
+  limits_config:
+    retention_period: 720h
+    allow_structured_metadata: true
+    volume_enabled: true
+
+singleBinary:
+  replicas: 1
+  persistence:
+    enabled: true
+    size: 50Gi
+    enableStatefulSetAutoDeletePVC: false
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1536Mi
+
+read:
+  replicas: 0
+write:
+  replicas: 0
+backend:
+  replicas: 0
+
+gateway:
+  enabled: true
+  verboseLogging: false
+  metrics:
+    enabled: false
+  basicAuth:
+    enabled: true
+    existingSecret: loki-basic-auth
+  nginxConfig:
+    enableIPv6: false
+    locationSnippet: 'proxy_set_header X-Scope-OrgID "homelab";'
+  route:
+    main:
+      enabled: true
+      kind: HTTPRoute
+      parentRefs:
+        - name: internal
+          namespace: gateway-svcs
+          sectionName: websecure-gw
+      hostnames:
+        - loki.jsck.network
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+memcached:
+  enabled: false
+chunksCache:
+  enabled: false
+resultsCache:
+  enabled: false
+
+lokiCanary:
+  enabled: false
+test:
+  enabled: false
+
+sidecar:
+  rules:
+    enabled: false

@@ -31,6 +31,10 @@ spec:
       apps:
         - {name: cilium, prune: true, dependsOn: []}
         - {name: cilium-bgp, prune: true, dependsOn: [cilium]}
+    - name: metrics
+      privileged: false
+      apps:
+        - {name: loki, prune: true, dependsOn: [cilium-gateways, openebs]}
     - name: openebs-system
       privileged: true
       apps:

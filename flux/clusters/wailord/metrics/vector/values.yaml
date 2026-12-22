@@ -7,11 +7,11 @@ env:
   # I'm sure this is fine :)
   - name: VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION
     value: "true"
-  - name: ELASTICSEARCH_PASSWORD
+  - name: LOKI_PASSWORD
     valueFrom:
       secretKeyRef:
-        name: "vector-filerealm-secret"
-        key: "password"
+        name: loki-vector-auth
+        key: LOKI_VECTOR_PASSWORD
   - name: NODE_NAME
     valueFrom:
       fieldRef:
@@ -71,9 +71,9 @@ customConfig:
         . = parse_json(.message) ?? .message
         parsed_timestamp, err = parse_timestamp(.requestReceivedTimestamp, format: "%Y-%m-%dT%H:%M:%S.%fZ")
         if err == null {
-          .timestamp = to_unix_timestamp(parsed_timestamp, unit: "milliseconds")
+          .timestamp = parsed_timestamp
         } else {
-          .timestamp = to_unix_timestamp(now(), unit: "milliseconds")
+          .timestamp = now()
         }
         # multiline strings in VRL are weird; the escape char has to be inside an actual string and not an expression
         composed_message, err = "User: " + .user.username + "; " + .verb + " \
@@ -92,12 +92,12 @@ customConfig:
         del(.clock)
         parsed_timestamp, err = parse_timestamp(."talos-time", format: "%Y-%m-%dT%H:%M:%S.%fZ")
         if err == null {
-          .timestamp = to_unix_timestamp(parsed_timestamp, unit: "milliseconds")
+          .timestamp = parsed_timestamp
         } else {
-          .timestamp = to_unix_timestamp(now(), unit: "milliseconds")
+          .timestamp = now()
         }
         .message = parse_json(.msg) ?? .msg
-        .level = del(."talos-level")
+        .level = del(."talos-level") ?? "unknown"
         .node = "${NODE_NAME}"
         del(.msg)
         del(."talos-time")
@@ -107,82 +107,84 @@ customConfig:
       source: |
         parsed_timestamp, err = parse_timestamp(."talos-time", format: "%Y-%m-%dT%H:%M:%S.%fZ")
         if err == null {
-          .timestamp = to_unix_timestamp(parsed_timestamp, unit: "milliseconds")
+          .timestamp = parsed_timestamp
         } else {
-          .timestamp = to_unix_timestamp(now(), unit: "milliseconds")
+          .timestamp = now()
         }
         .message = parse_json(.msg) ?? .msg
-        .level = ."talos-level"
-        .service = ."talos-service"
+        .level = del(."talos-level") ?? "unknown"
+        .service = del(."talos-service") ?? "unknown"
         .node = "${NODE_NAME}"
         del(.msg)
         del(."talos-time")
-        del(."talos-level")
-        del(."talos-service")
   sinks:
-    talos-kernel-es:
-      type: elasticsearch
-      endpoints:
-        - https://log-cluster-es-http:9200
+    talos-kernel-loki:
+      type: loki
+      endpoint: https://loki.jsck.network
       auth:
-        strategy: "basic"
-        user: "vector"
-        password: "${ELASTICSEARCH_PASSWORD}"
-      tls:
-        verify_certificate: false
+        strategy: basic
+        user: vector
+        password: "${LOKI_PASSWORD}"
       inputs:
         - talos_kernel_logs_xform
-      mode: "data_stream"
-      data_stream:
-        dataset: "talos-kernel"
-    #   stdout:
-    #     type: console
-    #     inputs: [ kubernetes_logs ]
-    #     encoding:
-    #       codec: json
-
-    talos-service-es:
-      type: elasticsearch
-      endpoints:
-        - https://log-cluster-es-http:9200
+      encoding:
+        codec: json
+      out_of_order_action: accept
+      labels:
+        cluster: wailord
+        source: talos-kernel
+        node: '{{ "{{ node }}" }}'
+        level: '{{ "{{ level }}" }}'
+    talos-service-loki:
+      type: loki
+      endpoint: https://loki.jsck.network
       auth:
-        strategy: "basic"
-        user: "vector"
-        password: "${ELASTICSEARCH_PASSWORD}"
-      tls:
-        verify_certificate: false
+        strategy: basic
+        user: vector
+        password: "${LOKI_PASSWORD}"
       inputs:
         - talos_service_logs_xform
-      mode: "data_stream"
-      data_stream:
-        dataset: "talos-service"
-    kubernetes-logs-es:
-      type: elasticsearch
-      endpoints:
-        - https://log-cluster-es-http:9200
+      encoding:
+        codec: json
+      out_of_order_action: accept
+      labels:
+        cluster: wailord
+        source: talos-service
+        node: '{{ "{{ node }}" }}'
+        service: '{{ "{{ service }}" }}'
+        level: '{{ "{{ level }}" }}'
+    kubernetes-logs-loki:
+      type: loki
+      endpoint: https://loki.jsck.network
       auth:
-        strategy: "basic"
-        user: "vector"
-        password: "${ELASTICSEARCH_PASSWORD}"
-      tls:
-        verify_certificate: false
+        strategy: basic
+        user: vector
+        password: "${LOKI_PASSWORD}"
       inputs:
         - k8s_parser
-      mode: "data_stream"
-      data_stream:
-        dataset: "k8s-logs"
-    kubernetes-audit-es:
-      type: elasticsearch
-      endpoints:
-        - https://log-cluster-es-http:9200
+      encoding:
+        codec: json
+      out_of_order_action: accept
+      labels:
+        cluster: wailord
+        source: k8s-logs
+        namespace: '{{ "{{ kubernetes.pod_namespace }}" }}'
+        pod: '{{ "{{ kubernetes.pod_name }}" }}'
+        container: '{{ "{{ kubernetes.container_name }}" }}'
+        node: '{{ "{{ kubernetes.pod_node_name }}" }}'
+    kubernetes-audit-loki:
+      type: loki
+      endpoint: https://loki.jsck.network
       auth:
-        strategy: "basic"
-        user: "vector"
-        password: "${ELASTICSEARCH_PASSWORD}"
-      tls:
-        verify_certificate: false
+        strategy: basic
+        user: vector
+        password: "${LOKI_PASSWORD}"
       inputs:
         - audit_parser
-      mode: "data_stream"
-      data_stream:
-        dataset: "k8s-audit"
+      encoding:
+        codec: json
+      out_of_order_action: accept
+      labels:
+        cluster: wailord
+        source: k8s-audit
+        node: "${NODE_NAME}"

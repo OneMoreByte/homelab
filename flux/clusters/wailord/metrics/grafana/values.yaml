@@ -20,6 +20,15 @@ datasources:
         url: http://prometheus-kube-prometheus-prometheus.metrics.svc.cluster.local:9090
         access: proxy
         isDefault: true
+      - name: Loki
+        type: loki
+        url: https://loki.jsck.network
+        access: proxy
+        isDefault: false
+        basicAuth: true
+        basicAuthUser: grafana
+        secureJsonData:
+          basicAuthPassword: $__env{LOKI_GRAFANA_PASSWORD}
 
 persistence:
   enabled: true
@@ -40,6 +49,7 @@ route:
 envFromSecrets:
   - name: grafana-client-secret
     optional: true
+  - name: loki-grafana-auth
 grafana.ini:
   server:
     domain: grafana.jackhil.de

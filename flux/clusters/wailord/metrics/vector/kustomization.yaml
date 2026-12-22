@@ -14,3 +14,4 @@ generatorOptions:
 resources:
   - resources/helm-release.yaml
   - resources/oci-repo.yaml
+  - resources/loki-auth-secret.yaml

@@ -113,7 +113,7 @@ spec:
         - {name: grafana, prune: true, dependsOn: [longhorn, cilium-gateways]}
         - {name: prometheus, prune: true, dependsOn: [longhorn]}
         # DISABLED: - {name: unipoller, prune: true, dependsOn: [prometheus]}
-        - {name: vector, prune: true, dependsOn: [elasticsearch]}
+        - {name: vector, prune: true, dependsOn: []}
     - name: node-feature-discovery
       privileged: true
       apps:
