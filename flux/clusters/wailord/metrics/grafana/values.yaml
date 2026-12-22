@@ -32,6 +32,19 @@ datasources:
         basicAuthUser: grafana
         secureJsonData:
           basicAuthPassword: $__env{LOKI_GRAFANA_PASSWORD}
+    deleteDatasources:
+      - name: "Thanos"
+        orgId: 1
+      - name: "k8s-audit"
+        orgId: 1
+      - name: "k8s-logs"
+        orgId: 1
+      - name: "loki"
+        orgId: 1
+      - name: "talos-kernel"
+        orgId: 1
+      - name: "talos-service"
+        orgId: 1
 
 persistence:
   enabled: true
