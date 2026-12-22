@@ -4,14 +4,10 @@ metadata:
   name: immich-pg-cluster
 spec:
   instances: 3
-  imageName: ghcr.io/cloudnative-pg/postgresql:16.15-standard-trixie
+  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:16.10-0.5.3
   postgresql:
     shared_preload_libraries:
-      - vchord
-    extensions:
-      - name: vchord
-        image:
-          reference: ghcr.io/grzonu/vchord-cnpg:16-1.5.0
+      - "vchord.so"
     enableAlterSystem: true
   managed:
     roles:
