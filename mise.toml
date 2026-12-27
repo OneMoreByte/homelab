@@ -16,6 +16,9 @@ talosctl = "1.14"
 uv = "latest"
 yq = "latest"
 
+# Forge management
+gh = "latest"
+
 [env]
 REPO_ROOT = "{{config_root}}"
 TALOS_ROOT = "{{config_root}}/talos"
@@ -45,3 +48,22 @@ hide = true
 usage = 'arg "<cluster>" { choices "falinks" "wailord" }'
 confirm = "Have you committed and pushed the re-encrypted secrets to origin/main?"
 run = 'git status --short -- flux/clusters/{{usage.cluster}}'
+
+
+[tasks.list-prs]
+description = "List all currently open PRs"
+run = "gh pr list"
+
+
+[tasks.merge-prs]
+description = "Merge one or more PRs"
+usage = 'arg "<prs>" var=#true'
+run = '''
+#!/usr/bin/env bash
+eval "prs=($usage_prs)"
+for pr in "${prs[@]}"; do
+    echo "Merging PR #${pr}"
+    gh pr merge -m ${pr}
+done
+'''
+

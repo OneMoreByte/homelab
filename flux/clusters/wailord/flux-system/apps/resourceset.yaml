@@ -28,6 +28,7 @@ spec:
     - name: backups
       privileged: true
       apps:
+        - {name: rclone, prune: true, dependsOn: []}
         - {name: versitygw, prune: true, dependsOn: []}
     - name: cnpg-system
       privileged: false

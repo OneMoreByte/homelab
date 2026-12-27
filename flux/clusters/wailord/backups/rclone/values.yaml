@@ -1,0 +1,30 @@
+global:
+  alwaysAppendIdentifierToResourceName: true
+controllers:
+  main:
+    enabled: true
+    strategy: Recreate
+    containers:
+      main:
+        env:
+          TZ: America/Chicago
+        image:
+          repository: ghcr.io/rclone/rclone
+          tag: 1.76.1
+          pullPolicy: IfNotPresent
+        command:
+          - "rclone"
+          - "gui"
+          - "--no-open-browser"
+          - "--enable-metrics"
+          - "--api-addr"
+          - "127.0.0.1:5572 "
+          - "--addr"
+          - ":8080"
+        probes:
+          liveness:
+            enabled: false
+          readiness:
+            enabled: false
+          startup:
+            enabled: false

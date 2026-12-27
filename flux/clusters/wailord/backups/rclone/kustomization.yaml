@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - resources/helm-release.yaml
+  - resources/oci-repo.yaml
+
+configMapGenerator:
+  - name: rclone-values
+    files:
+      - values.yaml
+
+generatorOptions:
+  disableNameSuffixHash: true
+  labels:
+    reconcile.fluxcd.io/watch: Enabled
