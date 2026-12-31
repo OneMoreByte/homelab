@@ -10,7 +10,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/controlplaneio-fluxcd/flux-operator-mcp
-          tag: v0.65.0
+          tag: v0.66.0
         args:
           - serve
           - --transport
