@@ -10,7 +10,7 @@ age = "latest"
 flux-operator = "latest"
 helm = "latest"
 kubectl = "latest"
-talosctl = "1.14"
+talosctl = "1.15.0"
 
 # Task requirements
 uv = "latest"
